@@ -1,13 +1,16 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from drf_spectacular.utils import extend_schema
 from rest_framework import status, viewsets
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from employees.permissions import (IsAdministratorOrReadOnly,
-                                   IsSupervisorOrAdministrator)
+from employees.permissions import (
+    IsAdministratorOrReadOnly,
+    IsSupervisorOrAdministrator,
+)
 
 from .models import Workplace
 from .serializers import WorkplaceMoveSerializer, WorkplaceSerializer
@@ -25,6 +28,10 @@ class WorkplaceMoveAPIView(APIView):
         IsSupervisorOrAdministrator,
     ]
 
+    @extend_schema(
+        request=WorkplaceMoveSerializer,
+        responses={200: WorkplaceMoveSerializer},
+    )
     @transaction.atomic
     def post(self, request):
         serializer = WorkplaceMoveSerializer(data=request.data)
@@ -34,7 +41,9 @@ class WorkplaceMoveAPIView(APIView):
         target_desk_number = serializer.validated_data["target_desk_number"]
 
         old_workplace = (
-            Workplace.objects.select_for_update().filter(employee=employee).first()
+            Workplace.objects.select_for_update()
+            .filter(employee=employee)
+            .first()
         )
 
         if old_workplace and old_workplace.desk_number == target_desk_number:
@@ -64,7 +73,7 @@ class WorkplaceMoveAPIView(APIView):
 
         if target_workplace.employee_id is not None:
             raise ValidationError(
-                {"target_desk_number": ("Это рабочее место уже занято.")}
+                {"target_desk_number": "Это рабочее место уже занято."}
             )
 
         if old_workplace:
