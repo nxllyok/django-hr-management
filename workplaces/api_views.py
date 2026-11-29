@@ -7,10 +7,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from employees.permissions import (
-    IsAdministratorOrReadOnly,
-    IsSupervisorOrAdministrator,
-)
+from employees.permissions import IsAdministratorOrReadOnly, IsSupervisorOrAdministrator
 
 from .models import Workplace
 from .serializers import WorkplaceMoveSerializer, WorkplaceSerializer
@@ -41,9 +38,7 @@ class WorkplaceMoveAPIView(APIView):
         target_desk_number = serializer.validated_data["target_desk_number"]
 
         old_workplace = (
-            Workplace.objects.select_for_update()
-            .filter(employee=employee)
-            .first()
+            Workplace.objects.select_for_update().filter(employee=employee).first()
         )
 
         if old_workplace and old_workplace.desk_number == target_desk_number:

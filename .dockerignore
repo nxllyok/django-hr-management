@@ -1,0 +1,12 @@
+.git
+.gitignore
+.env
+.venv
+venv
+venv_api
+__pycache__
+*.py[cod]
+*.sqlite3
+.pytest_cache
+.mypy_cache
+staticfiles
