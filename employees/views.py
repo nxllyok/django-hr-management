@@ -13,9 +13,7 @@ def get_experience_days(employee):
 
 def optimize_employee_queryset(queryset):
     """Reduce database queries for employee-related information."""
-    return queryset.select_related(
-        "workplace"
-    ).prefetch_related(
+    return queryset.select_related("workplace").prefetch_related(
         "employee_skills__skill",
         "gallery",
     )
@@ -73,9 +71,7 @@ class EmployeeDetailView(LoginRequiredMixin, DetailView):
     context_object_name = "employee"
 
     def get_queryset(self):
-        return optimize_employee_queryset(
-            Employee.objects.filter(is_active=True)
-        )
+        return optimize_employee_queryset(Employee.objects.filter(is_active=True))
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
